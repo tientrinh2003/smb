@@ -4,8 +4,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
+import { GithubIcon } from "lucide-react";
 
 export default function LoginPage() {
+  async function signInWithGithub() {
+    await authClient.signIn.social({
+      provider: "github",
+      callbackURL: "/",
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success("Successfully signed in with GitHub!");
+        },
+        onError: (error) => {
+          toast.error(`Error signing in with GitHub: ${error.error.message}`);
+        },
+      },
+    });
+  }
+
   return (
     <Card className="shadow-lg">
       <CardHeader className="text-center">
@@ -67,9 +85,9 @@ export default function LoginPage() {
               type="button"
               variant="outline"
               className="flex flex-1 items-center gap-2"
-              // onClick={() => signInWithGithub()} 
+              onClick={() => signInWithGithub()} 
             >
-              {/* <Github className="w-5 h-5" /> */}
+              <GithubIcon className="w-5 h-5" />
               GitHub
             </Button>
             <Button
